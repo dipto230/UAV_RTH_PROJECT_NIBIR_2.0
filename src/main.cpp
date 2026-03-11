@@ -29,26 +29,33 @@ int main()
                   << drone.current.x << ","
                   << drone.current.y << std::endl;
 
-        std::cout << "Usable Energy: "
-                  << usableEnergy << std::endl;
+        std::cout << "Voltage: "
+                  << battery.voltage << std::endl;
 
         std::ofstream file("simulation/uav_data.txt");
 
         file << drone.current.x << " "
              << drone.current.y << " "
-             << battery.voltage << std::endl;
+             << battery.voltage << " "
+             << battery.temperature << std::endl;
 
         file.close();
 
-        if(RTHDecision::shouldReturnHome(battery))
+        if(RTHDecision::emergencyLanding(battery))
         {
 
-            std::cout << "RTH TRIGGERED\n";
+            std::cout << "EMERGENCY LANDING!\n";
+            break;
+
+        }
+
+        else if(RTHDecision::shouldReturnHome(battery))
+        {
+
+            std::cout << "RETURN TO HOME\n";
 
             if(RTHDecision::energyFeasible(usableEnergy,energyNeeded))
             {
-
-                std::cout << "Returning Home...\n";
 
                 drone.moveTowardsHome(2);
 
@@ -56,16 +63,17 @@ int main()
             else
             {
 
-                std::cout << "Emergency Landing!\n";
-
+                std::cout << "NOT ENOUGH ENERGY\n";
                 break;
 
             }
+
         }
+
         else
         {
 
-            std::cout << "Normal Flight\n";
+            std::cout << "NORMAL FLIGHT\n";
 
             drone.current.x += 1;
             drone.current.y += 1;
@@ -73,6 +81,8 @@ int main()
         }
 
         battery.voltage -= 0.1;
+
+        battery.temperature += 0.2;
 
         Sleep(1000);
     }

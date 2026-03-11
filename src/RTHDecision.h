@@ -9,6 +9,8 @@ public:
 
     static bool shouldReturnHome(Battery &battery);
 
+    static bool emergencyLanding(Battery &battery);
+
     static bool energyFeasible(double usableEnergy,double requiredEnergy);
 };
 

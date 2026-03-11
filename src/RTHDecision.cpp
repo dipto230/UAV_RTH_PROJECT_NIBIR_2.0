@@ -2,7 +2,25 @@
 
 bool RTHDecision::shouldReturnHome(Battery &battery)
 {
-    if(battery.voltage < 14.5)
+    double cellVoltage = battery.voltage / 4.0;
+
+    if(cellVoltage <= 3.3 && cellVoltage > 3.0)
+        return true;
+
+    if(battery.temperature >= 44 && battery.temperature <= 51)
+        return true;
+
+    return false;
+}
+
+bool RTHDecision::emergencyLanding(Battery &battery)
+{
+    double cellVoltage = battery.voltage / 4.0;
+
+    if(cellVoltage <= 3.0)
+        return true;
+
+    if(battery.temperature > 51)
         return true;
 
     return false;
