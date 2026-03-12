@@ -10,14 +10,12 @@ struct Position
 class UAV
 {
 public:
-
     Position current;
     Position home;
 
     UAV();
 
     double distanceToHome();
-
     void moveTowardsHome(double speed);
 };
 

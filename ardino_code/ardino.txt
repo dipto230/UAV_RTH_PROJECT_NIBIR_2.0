@@ -4,7 +4,6 @@
 
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
-
 #define TEMP_PIN A0
 
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
@@ -19,6 +18,7 @@ float temperature = 0;
 void setup()
 {
   Serial.begin(9600);
+  Serial.setTimeout(50);
 
   if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C))
   {
@@ -39,16 +39,14 @@ void setup()
 void loop()
 {
 
-  // READ TEMPERATURE SENSOR
   int sensorValue = analogRead(TEMP_PIN);
 
   float voltageSensor = sensorValue * (5.0 / 1023.0);
 
-  float realTemp = voltageSensor * 100;   // LM35
+  float realTemp = voltageSensor * 100;
 
   if (Serial.available())
   {
-
     input = Serial.readStringUntil('\n');
 
     sscanf(input.c_str(), "%f,%f,%f,%f", &x, &y, &voltage, &temperature);
@@ -78,14 +76,16 @@ void loop()
 
     display.setCursor(0,55);
 
-    if(realTemp > 50)
+    if(realTemp >= 51 || cellVoltage <= 3.0)
     {
-      display.print("EMERGENCY LANDING");
+      display.print("EMERGENCY LAND");
     }
-    else if(cellVoltage <= 3.3)
+
+    else if((realTemp >= 44 && realTemp <= 50) || (cellVoltage > 3.0 && cellVoltage <= 3.3))
     {
-      display.print("RETURN TO HOME");
+      display.print("RETURN HOME");
     }
+
     else
     {
       display.print("NORMAL FLIGHT");
@@ -93,5 +93,4 @@ void loop()
 
     display.display();
   }
-
 }

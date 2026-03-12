@@ -9,11 +9,10 @@
 
 HANDLE serial;
 
-// Arduino serial port initialize
 void initSerial()
 {
     serial = CreateFile(
-        "COM3",                // Arduino COM port (change if needed)
+        "COM7",
         GENERIC_WRITE,
         0,
         0,
@@ -21,9 +20,17 @@ void initSerial()
         FILE_ATTRIBUTE_NORMAL,
         0
     );
+
+    if(serial == INVALID_HANDLE_VALUE)
+    {
+        std::cout << "Serial Port Error\n";
+    }
+    else
+    {
+        std::cout << "Serial Connected\n";
+    }
 }
 
-// Send data to Arduino
 void sendData(std::string data)
 {
     DWORD bytes;
@@ -33,7 +40,9 @@ void sendData(std::string data)
 int main()
 {
 
-    initSerial();   // Serial start
+    initSerial();
+
+    Sleep(2000);
 
     Battery battery;
     UAV drone;
@@ -57,8 +66,7 @@ int main()
         std::cout << "Voltage: "
                   << battery.voltage << std::endl;
 
-        // Save data for Python visualizer
-        std::ofstream file("simulation/uav_data.txt");
+        std::ofstream file("uav_data.txt");
 
         file << drone.current.x << " "
              << drone.current.y << " "
@@ -67,7 +75,6 @@ int main()
 
         file.close();
 
-        // Send data to Arduino
         std::string data =
             std::to_string(drone.current.x) + "," +
             std::to_string(drone.current.y) + "," +
@@ -79,7 +86,7 @@ int main()
         if(RTHDecision::emergencyLanding(battery))
         {
 
-            std::cout << "EMERGENCY LANDING!\n";
+            std::cout << "EMERGENCY LANDING\n";
             break;
 
         }

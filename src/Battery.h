@@ -8,7 +8,6 @@ public:
     double temperature;
 
     Battery();
-
     double getEnergyAvailable();
 };
 
