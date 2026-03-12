@@ -1,34 +1,40 @@
 #include <iostream>
-#include <fstream>
 #include <windows.h>
-
-#include "Battery.h"
-#include "EnergyModel.h"
-#include "UAV.h"
-#include "RTHDecision.h"
+#include <string>
 
 HANDLE serial;
 
 void initSerial()
 {
     serial = CreateFile(
-        "COM7",
+        "COM7",                 // Arduino port
         GENERIC_WRITE,
         0,
-        0,
+        NULL,
         OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL,
-        0
+        NULL
     );
 
     if(serial == INVALID_HANDLE_VALUE)
     {
         std::cout << "Serial Port Error\n";
+        exit(1);
     }
-    else
-    {
-        std::cout << "Serial Connected\n";
-    }
+
+    std::cout << "Serial Connected\n";
+
+    DCB dcbSerialParams = {0};
+    dcbSerialParams.DCBlength = sizeof(dcbSerialParams);
+
+    GetCommState(serial, &dcbSerialParams);
+
+    dcbSerialParams.BaudRate = CBR_9600;
+    dcbSerialParams.ByteSize = 8;
+    dcbSerialParams.StopBits = ONESTOPBIT;
+    dcbSerialParams.Parity   = NOPARITY;
+
+    SetCommState(serial, &dcbSerialParams);
 }
 
 void sendData(std::string data)
@@ -42,88 +48,30 @@ int main()
 
     initSerial();
 
-    Sleep(2000);
+    Sleep(2000);   // Arduino reset wait
 
-    Battery battery;
-    UAV drone;
+    float x = 100;
+    float y = 100;
+    float voltage = 16.8;
+    float temperature = 30;
 
     while(true)
     {
 
-        double energy = battery.getEnergyAvailable();
-
-        double usableEnergy =
-            EnergyModel::temperatureCorrection(energy,battery.temperature);
-
-        double distance = drone.distanceToHome();
-
-        double energyNeeded = distance * 0.5;
-
-        std::cout << "UAV Position: "
-                  << drone.current.x << ","
-                  << drone.current.y << std::endl;
-
-        std::cout << "Voltage: "
-                  << battery.voltage << std::endl;
-
-        std::ofstream file("uav_data.txt");
-
-        file << drone.current.x << " "
-             << drone.current.y << " "
-             << battery.voltage << " "
-             << battery.temperature << std::endl;
-
-        file.close();
-
         std::string data =
-            std::to_string(drone.current.x) + "," +
-            std::to_string(drone.current.y) + "," +
-            std::to_string(battery.voltage) + "," +
-            std::to_string(battery.temperature) + "\n";
+            std::to_string(x) + "," +
+            std::to_string(y) + "," +
+            std::to_string(voltage) + "," +
+            std::to_string(temperature) + "\n";
 
         sendData(data);
 
-        if(RTHDecision::emergencyLanding(battery))
-        {
+        std::cout << "Sent: " << data;
 
-            std::cout << "EMERGENCY LANDING\n";
-            break;
-
-        }
-
-        else if(RTHDecision::shouldReturnHome(battery))
-        {
-
-            std::cout << "RETURN TO HOME\n";
-
-            if(RTHDecision::energyFeasible(usableEnergy,energyNeeded))
-            {
-
-                drone.moveTowardsHome(2);
-
-            }
-            else
-            {
-
-                std::cout << "NOT ENOUGH ENERGY\n";
-                break;
-
-            }
-
-        }
-
-        else
-        {
-
-            std::cout << "NORMAL FLIGHT\n";
-
-            drone.current.x += 1;
-            drone.current.y += 1;
-
-        }
-
-        battery.voltage -= 0.1;
-        battery.temperature += 0.2;
+        x += 1;
+        y += 1;
+        voltage -= 0.1;
+        temperature += 0.2;
 
         Sleep(1000);
     }
