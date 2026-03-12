@@ -5,6 +5,8 @@
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 
+#define TEMP_PIN A0
+
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
 
 String input = "";
@@ -37,6 +39,13 @@ void setup()
 void loop()
 {
 
+  // READ TEMPERATURE SENSOR
+  int sensorValue = analogRead(TEMP_PIN);
+
+  float voltageSensor = sensorValue * (5.0 / 1023.0);
+
+  float realTemp = voltageSensor * 100;   // LM35
+
   if (Serial.available())
   {
 
@@ -63,13 +72,13 @@ void loop()
 
     display.setCursor(0,45);
     display.print("Temp:");
-    display.println(temperature);
+    display.println(realTemp);
 
     float cellVoltage = voltage / 4.0;
 
     display.setCursor(0,55);
 
-    if(cellVoltage <= 3.0)
+    if(realTemp > 50)
     {
       display.print("EMERGENCY LANDING");
     }
