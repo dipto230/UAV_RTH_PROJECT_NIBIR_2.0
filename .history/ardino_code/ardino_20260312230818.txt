@@ -1,0 +1,104 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define TEMP_PIN A0
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
+
+String input = "";
+
+float x = 0;
+float y = 0;
+float voltage = 0;
+float temperature = 0;
+
+void setup()
+{
+  Serial.begin(9600);
+  Serial.setTimeout(50);
+
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C))
+  {
+    while(true);
+  }
+
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+
+  display.setCursor(10,25);
+  display.println("UAV SYSTEM START");
+  display.display();
+
+  delay(2000);
+}
+
+void loop()
+{
+
+  int sensorValue = analogRead(TEMP_PIN);
+  float voltageSensor = sensorValue * (5.0 / 1023.0);
+  float realTemp = voltageSensor * 100;
+
+  // Debug message
+  Serial.println("Waiting for data...");
+
+  if (Serial.available())
+  {
+
+    Serial.println("DATA RECEIVED");
+
+    input = Serial.readStringUntil('\n');
+
+    sscanf(input.c_str(), "%f,%f,%f,%f", &x, &y, &voltage, &temperature);
+
+    display.clearDisplay();
+
+    display.setCursor(0,0);
+    display.print("UAV TELEMETRY");
+
+    display.setCursor(0,15);
+    display.print("X:");
+    display.println(x);
+
+    display.setCursor(0,25);
+    display.print("Y:");
+    display.println(y);
+
+    display.setCursor(0,35);
+    display.print("Volt:");
+    display.println(voltage);
+
+    display.setCursor(0,45);
+    display.print("Temp:");
+    display.println(realTemp);
+
+    float cellVoltage = voltage / 4.0;
+
+    display.setCursor(0,55);
+
+    // UAV Decision Logic
+
+    if(realTemp >= 51 || cellVoltage <= 3.0)
+    {
+      display.print("EMERGENCY LAND");
+    }
+
+    else if((realTemp >= 44 && realTemp <= 51) || (cellVoltage > 3.0 && cellVoltage <= 3.3))
+    {
+      display.print("RETURN HOME");
+    }
+
+    else
+    {
+      display.print("NORMAL FLIGHT");
+    }
+
+    display.display();
+  }
+
+  delay(500);
+}

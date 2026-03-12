@@ -40,7 +40,11 @@ void initSerial()
 void sendData(std::string data)
 {
     DWORD bytes;
+
     WriteFile(serial, data.c_str(), data.size(), &bytes, NULL);
+
+    // important: force send to Arduino
+    FlushFileBuffers(serial);
 }
 
 int main()
@@ -70,6 +74,7 @@ int main()
 
         x += 1;
         y += 1;
+
         voltage -= 0.1;
         temperature += 0.2;
 

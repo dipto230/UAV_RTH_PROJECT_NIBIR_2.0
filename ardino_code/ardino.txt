@@ -43,11 +43,16 @@ void loop()
   float voltageSensor = sensorValue * (5.0 / 1023.0);
   float realTemp = voltageSensor * 100;
 
+  // Debug message
+  Serial.println("Waiting for data...");
+
   if (Serial.available())
   {
+
+    Serial.println("DATA RECEIVED");
+
     input = Serial.readStringUntil('\n');
 
-    // read 4 values from PC
     sscanf(input.c_str(), "%f,%f,%f,%f", &x, &y, &voltage, &temperature);
 
     display.clearDisplay();
@@ -94,4 +99,6 @@ void loop()
 
     display.display();
   }
+
+  delay(500);
 }
