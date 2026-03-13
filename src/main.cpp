@@ -4,10 +4,11 @@
 
 HANDLE serial;
 
+// Serial Port Initialize
 void initSerial()
 {
     serial = CreateFile(
-        "COM7",                 // Arduino port
+        "COM7",                 // Arduino COM Port
         GENERIC_WRITE,
         0,
         NULL,
@@ -37,13 +38,13 @@ void initSerial()
     SetCommState(serial, &dcbSerialParams);
 }
 
+// Send Data to Arduino
 void sendData(std::string data)
 {
     DWORD bytes;
 
     WriteFile(serial, data.c_str(), data.size(), &bytes, NULL);
 
-    // important: force send to Arduino
     FlushFileBuffers(serial);
 }
 
@@ -52,12 +53,11 @@ int main()
 
     initSerial();
 
-    Sleep(2000);   // Arduino reset wait
+    Sleep(2000); // Arduino Reset Wait
 
     float x = 100;
     float y = 100;
     float voltage = 16.8;
-    float temperature = 30;
 
     while(true)
     {
@@ -65,18 +65,21 @@ int main()
         std::string data =
             std::to_string(x) + "," +
             std::to_string(y) + "," +
-            std::to_string(voltage) + "," +
-            std::to_string(temperature) + "\n";
+            std::to_string(voltage) + "\n";
 
         sendData(data);
 
         std::cout << "Sent: " << data;
 
+        // Drone movement simulation
         x += 1;
         y += 1;
 
-        voltage -= 0.1;
-        temperature += 0.2;
+        // Battery drain simulation
+        voltage -= 0.05;
+
+        if(voltage < 12.0)
+            voltage = 16.8; // reset battery
 
         Sleep(1000);
     }

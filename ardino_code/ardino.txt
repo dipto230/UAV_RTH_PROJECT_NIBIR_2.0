@@ -13,7 +13,6 @@ String input = "";
 float x = 0;
 float y = 0;
 float voltage = 0;
-float temperature = 0;
 
 void setup()
 {
@@ -29,8 +28,10 @@ void setup()
   display.setTextSize(1);
   display.setTextColor(WHITE);
 
-  display.setCursor(10,25);
-  display.println("UAV SYSTEM START");
+  display.setCursor(20,25);
+  display.println("UAV SYSTEM");
+  display.setCursor(20,40);
+  display.println("STARTING...");
   display.display();
 
   delay(2000);
@@ -39,41 +40,36 @@ void setup()
 void loop()
 {
 
+  // Temperature Sensor Read
   int sensorValue = analogRead(TEMP_PIN);
   float voltageSensor = sensorValue * (5.0 / 1023.0);
-  float realTemp = voltageSensor * 100;
-
-  // Debug message
-  Serial.println("Waiting for data...");
+  float realTemp = voltageSensor * 100;   // LM35
 
   if (Serial.available())
   {
-
-    Serial.println("DATA RECEIVED");
-
     input = Serial.readStringUntil('\n');
 
-    sscanf(input.c_str(), "%f,%f,%f,%f", &x, &y, &voltage, &temperature);
+    sscanf(input.c_str(), "%f,%f,%f", &x, &y, &voltage);
 
     display.clearDisplay();
 
     display.setCursor(0,0);
-    display.print("UAV TELEMETRY");
+    display.println("UAV TELEMETRY");
 
     display.setCursor(0,15);
-    display.print("X:");
+    display.print("X: ");
     display.println(x);
 
     display.setCursor(0,25);
-    display.print("Y:");
+    display.print("Y: ");
     display.println(y);
 
     display.setCursor(0,35);
-    display.print("Volt:");
+    display.print("Voltage: ");
     display.println(voltage);
 
     display.setCursor(0,45);
-    display.print("Temp:");
+    display.print("Temp: ");
     display.println(realTemp);
 
     float cellVoltage = voltage / 4.0;
@@ -82,19 +78,22 @@ void loop()
 
     // UAV Decision Logic
 
-    if(realTemp >= 51 || cellVoltage <= 3.0)
+    // Emergency Landing
+    if(realTemp > 51 || cellVoltage <= 3.0)
     {
-      display.print("EMERGENCY LAND");
+      display.print("MODE: EMERGENCY LAND");
     }
 
-    else if((realTemp >= 44 && realTemp <= 51) || (cellVoltage > 3.0 && cellVoltage <= 3.3))
+    // Return To Home
+    else if((realTemp >= 44 && realTemp <= 51) || (cellVoltage <= 3.3 && cellVoltage > 3.0))
     {
-      display.print("RETURN HOME");
+      display.print("MODE: RETURN HOME");
     }
 
+    // Normal Flight
     else
     {
-      display.print("NORMAL FLIGHT");
+      display.print("MODE: NORMAL FLIGHT");
     }
 
     display.display();
